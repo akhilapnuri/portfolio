@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { site } from "@/content/site";
 
 // Underline that grows from the left on hover
@@ -13,16 +14,16 @@ export function NavBar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 bg-bg/80 backdrop-blur">
       <nav className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
-        <a href="#intro" className="font-display text-lg font-semibold">
+        <Link href="/" className="font-display text-lg font-semibold">
           {site.name}
-        </a>
+        </Link>
 
         <div className="flex items-center gap-4 text-sm sm:gap-6">
           <div className="hidden gap-6 sm:flex">
             {site.nav.map((l) => (
-              <a key={l.href} href={l.href} className={linkStyle}>
+              <Link key={l.href} href={l.href} className={linkStyle}>
                 {l.label}
-              </a>
+              </Link>
             ))}
           </div>
           {external.map((l) => (

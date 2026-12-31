@@ -3,14 +3,14 @@
 /* ───────────── Color scheme: navy + light yellow ─────────────
    Change a color here and it updates across the whole site. */
 :root {
-  --bg: #0a192f;          /* page background (navy) */
-  --surface: #112240;     /* cards */
-  --surface-2: #1a2d4f;   /* hovered cards, chips */
-  --line: #233554;        /* borders, timeline line */
-  --text: #ccd6f6;        /* main text (soft blue-white) */
-  --muted: #8892b0;       /* secondary text (slate) */
+  --bg: #152b4f;          /* page background (navy blue) */
+  --surface: #1c355c;     /* cards */
+  --surface-2: #243f69;   /* hovered cards, chips */
+  --line: #34507c;        /* borders, timeline line */
+  --text: #dbe3fa;        /* main text (soft blue-white) */
+  --muted: #a3afd0;       /* secondary text (slate) */
   --accent: #fde68a;      /* light yellow: name, links, buttons, highlights */
-  --accent-ink: #0a192f;  /* text placed on top of the accent color */
+  --accent-ink: #152b4f;  /* text placed on top of the accent color */
 
   color-scheme: dark;
 }

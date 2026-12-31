@@ -1,139 +1,163 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import clsx from "clsx";
-import { experience } from "@/content/experience";
+import { experience, type Role } from "@/content/experience";
 import { SectionHeading } from "./SectionHeading";
 
+// Tabs on the left (desktop) or a sideways-scrolling row on top (phones),
+// with the selected tab's roles shown beside/below.
 export function Experience() {
   const [index, setIndex] = useState(0);
-  const job = experience[index];
-
-  // Fade the timeline's edges when it's wider than the screen (mostly phones)
-  const track = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ atStart: true, atEnd: true });
-
-  function updateEdges() {
-    const el = track.current;
-    if (!el) return;
-    setEdges({
-      atStart: el.scrollLeft < 8,
-      atEnd: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8,
-    });
-  }
-
-  useEffect(() => {
-    const el = track.current;
-    if (!el) return;
-    const observer = new ResizeObserver(updateEdges);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  const fade = `linear-gradient(to right, ${edges.atStart ? "black" : "transparent"}, black 40px, black calc(100% - 40px), ${edges.atEnd ? "black" : "transparent"})`;
+  const tab = experience[index];
 
   return (
-    <section id="experience" className="mx-auto max-w-5xl px-6 py-24">
+    <section id="experience" className="mx-auto max-w-5xl px-6 py-24 font-display">
       <SectionHeading>experience</SectionHeading>
 
-      {/* Horizontal timeline: click a stop to see that role */}
-      <div
-        ref={track}
-        onScroll={updateEdges}
-        style={{ maskImage: fade, WebkitMaskImage: fade }}
-        className="mt-10 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        <div role="tablist" aria-label="Experience" className="relative flex min-w-max">
-          {/* the line running through the dots */}
-          <span aria-hidden className="absolute inset-x-0 top-[5px] h-px bg-line" />
-
-          {experience.map((e, i) => {
+      <div className="mt-10 flex flex-col gap-8 md:flex-row md:gap-10">
+        {/* Tabs */}
+        <div
+          role="tablist"
+          aria-label="Experience"
+          className="-mx-6 flex shrink-0 overflow-x-auto border-b border-line px-6 [scrollbar-width:none] md:mx-0 md:flex-col md:overflow-visible md:border-b-0 md:border-l md:px-0 [&::-webkit-scrollbar]:hidden"
+        >
+          {experience.map((t, i) => {
             const active = i === index;
             return (
               <button
-                key={e.id}
+                key={t.id}
                 role="tab"
-                id={`tab-${e.id}`}
+                id={`tab-${t.id}`}
                 aria-selected={active}
                 aria-controls="experience-panel"
                 onClick={() => setIndex(i)}
-                className="group relative flex min-w-36 flex-col items-start whitespace-nowrap pr-8 text-left"
+                className={clsx(
+                  "relative whitespace-nowrap px-5 py-3 text-left text-sm transition-colors duration-200 hover:bg-accent/10 hover:text-accent md:min-w-44",
+                  active ? "text-accent" : "text-muted"
+                )}
               >
-                <span className="relative grid size-[11px] place-items-center">
-                  <span
-                    className={clsx(
-                      "size-[11px] rounded-full border-2 transition-colors duration-300",
-                      active ? "border-accent bg-accent" : "border-line bg-bg group-hover:border-accent"
-                    )}
-                  />
-                  {/* Ring that slides to whichever stop is selected */}
-                  {active && (
+                {t.label}
+                {/* Highlight that slides to the selected tab:
+                    an underline on phones, a bar on the left on desktop */}
+                {active && (
+                  <>
                     <motion.span
-                      layoutId="experience-ring"
-                      className="absolute -inset-[5px] rounded-full border border-accent/50"
-                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                      layoutId="experience-tab-underline"
+                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                      className="absolute inset-x-0 -bottom-px h-0.5 bg-accent md:hidden"
                     />
-                  )}
-                </span>
-                <span
-                  className={clsx(
-                    "mt-4 font-display text-sm font-semibold transition-colors duration-300",
-                    active ? "text-accent" : "text-text group-hover:text-accent"
-                  )}
-                >
-                  {e.label}
-                </span>
-                <span className="mt-1 text-xs text-muted">
-                  {e.start} – {e.end}
-                </span>
+                    <motion.span
+                      layoutId="experience-tab-bar"
+                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                      className="absolute inset-y-0 -left-px hidden w-0.5 bg-accent md:block"
+                    />
+                  </>
+                )}
               </button>
             );
           })}
         </div>
+
+        {/* Selected tab */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={tab.id}
+            id="experience-panel"
+            role="tabpanel"
+            aria-labelledby={`tab-${tab.id}`}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.25 }}
+            className="min-h-72 flex-1 space-y-9"
+          >
+            {groupRoles(tab.roles).map((group) => {
+              const first = group[0];
+              const last = group[group.length - 1];
+              const shared = group.length > 1;
+              return (
+                <div key={`${first.org}-${first.start}`}>
+                  {/* Title shown once, even when several roles share it */}
+                  <h3 className="text-lg font-semibold sm:text-xl">
+                    {first.role} <span className="text-accent">@ {first.org}</span>
+                  </h3>
+                  <p className="mt-1 text-sm uppercase tracking-wider text-muted">
+                    {last.start} – {first.end}
+                  </p>
+                  {!shared && first.team && <p className="mt-1 text-sm text-muted">{first.team}</p>}
+
+                  {group.map((r) => (
+                    <div key={r.start} className={shared ? "mt-5" : undefined}>
+                      {/* Subheading per role when the title is shared */}
+                      {shared && (
+                        <div className="flex flex-wrap items-baseline gap-x-3">
+                          <h4 className="text-base font-semibold">{r.team}</h4>
+                          <span className="text-xs uppercase tracking-wider text-muted">
+                            {r.start} – {r.end}
+                          </span>
+                        </div>
+                      )}
+
+                      <ul className={clsx("space-y-1.5", shared ? "mt-2" : "mt-4")}>
+                        {r.bullets.map((b) => (
+                          <li key={b} className="flex gap-3 text-sm leading-normal text-muted sm:text-[15px]">
+                            <span aria-hidden className="text-accent">▹</span>
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      {r.projectUrl && (
+                        <a
+                          href={r.projectUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-accent"
+                        >
+                          view project
+                          <span className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
+                            ↗
+                          </span>
+                        </a>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+
+            {(tab.blurb || tab.link) && (
+              <div>
+                {tab.blurb && <p className="leading-normal text-muted">{tab.blurb}</p>}
+                {tab.link && <ArrowLink href={tab.link.href}>{tab.link.label}</ArrowLink>}
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
       </div>
-
-      {/* The selected role */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={job.id}
-          id="experience-panel"
-          role="tabpanel"
-          aria-labelledby={`tab-${job.id}`}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.25 }}
-          className="mt-10 max-w-3xl"
-        >
-          <h3 className="font-display text-xl font-semibold sm:text-2xl">
-            {job.role} <span className="text-accent">@ {job.org}</span>
-          </h3>
-          <p className="mt-1 text-sm uppercase tracking-wider text-muted">
-            {job.start} – {job.end}
-          </p>
-          {job.team && <p className="mt-1 text-sm text-muted">{job.team}</p>}
-
-          <ul className="mt-6 space-y-4">
-            {job.bullets.map((b) => (
-              <li key={b} className="flex gap-3 leading-relaxed text-muted">
-                <span aria-hidden className="text-accent">▹</span>
-                <span>{b}</span>
-              </li>
-            ))}
-          </ul>
-
-          {job.project && (
-            <a
-              href={`#project-${job.project}`}
-              className="group mt-8 inline-flex items-center gap-1.5 font-medium text-accent"
-            >
-              view project
-              <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
-            </a>
-          )}
-        </motion.div>
-      </AnimatePresence>
     </section>
+  );
+}
+
+// Puts roles next to each other with the same title and organization into one group
+function groupRoles(roles: Role[]): Role[][] {
+  const groups: Role[][] = [];
+  for (const r of roles) {
+    const current = groups[groups.length - 1];
+    if (current && current[0].role === r.role && current[0].org === r.org) current.push(r);
+    else groups.push([r]);
+  }
+  return groups;
+}
+
+function ArrowLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="group mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+      {children}
+      <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+    </Link>
   );
 }

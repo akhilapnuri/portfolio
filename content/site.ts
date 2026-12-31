@@ -4,9 +4,10 @@ export const site = {
   tagline:
     "CS + Math student at the University of Maryland. I build full-stack products people actually use, and research AI safety and interpretability at UMD's Computational Linguistics and Information Processing (CLIP) Lab.",
   nav: [
-    { label: "about", href: "#about" },
-    { label: "experience", href: "#experience" },
-    { label: "projects", href: "#projects" },
+    // "/#..." so the links also work from project log pages
+    { label: "about", href: "/#about" },
+    { label: "experience", href: "/#experience" },
+    { label: "projects", href: "/#projects" },
   ],
   links: {
     resume:

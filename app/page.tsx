@@ -1,6 +1,7 @@
 import { NavBar } from "@/components/NavBar";
 import { Hero } from "@/components/Hero";
 import { Experience } from "@/components/Experience";
+import { Projects } from "@/components/Projects";
 
 export default function Home() {
   return (
@@ -9,7 +10,8 @@ export default function Home() {
       <main>
         <Hero />
         <Experience />
-        {/* Next: <Projects />, <About /> */}
+        <Projects />
+        {/* Next: <About /> */}
       </main>
     </>
   );
