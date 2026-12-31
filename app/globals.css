@@ -1,26 +1,89 @@
 @import "tailwindcss";
 
+/* ───────────── Color scheme: navy + light yellow ─────────────
+   Change a color here and it updates across the whole site. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #0a192f;          /* page background (navy) */
+  --surface: #112240;     /* cards */
+  --surface-2: #1a2d4f;   /* hovered cards, chips */
+  --line: #233554;        /* borders, timeline line */
+  --text: #ccd6f6;        /* main text (soft blue-white) */
+  --muted: #8892b0;       /* secondary text (slate) */
+  --accent: #fde68a;      /* light yellow: name, links, buttons, highlights */
+  --accent-ink: #0a192f;  /* text placed on top of the accent color */
+
+  /* timeline + tag categories */
+  --industry: #34d399;
+  --research: #fbbf24;
+  --nonprofit: #f472b6;
+  --campus: #60a5fa;
+
+  color-scheme: dark;
 }
 
+/* Makes the colors usable as Tailwind classes: bg-surface, text-muted, border-line, bg-accent/20 … */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-industry: var(--industry);
+  --color-research: var(--research);
+  --color-nonprofit: var(--nonprofit);
+  --color-campus: var(--campus);
+
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-space-grotesk);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+/* Dim glow that follows the mouse (position set by CursorSpotlight.tsx).
+   Change 300px to resize it, 7% to make it brighter or dimmer. */
+.cursor-spotlight {
+  background: radial-gradient(
+    300px circle at var(--x, -999px) var(--y, -999px),
+    color-mix(in oklab, var(--accent) 7%, transparent),
+    transparent 80%
+  );
+}
+
+/* Blinking text cursor after the hero title */
+.cursor-blink {
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Leaves room for the fixed navbar when jumping to a section */
+[id] {
+  scroll-margin-top: 80px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .cursor-blink {
+    animation: none;
+  }
 }
