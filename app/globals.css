@@ -12,12 +12,6 @@
   --accent: #fde68a;      /* light yellow: name, links, buttons, highlights */
   --accent-ink: #0a192f;  /* text placed on top of the accent color */
 
-  /* timeline + tag categories */
-  --industry: #34d399;
-  --research: #fbbf24;
-  --nonprofit: #f472b6;
-  --campus: #60a5fa;
-
   color-scheme: dark;
 }
 
@@ -31,10 +25,6 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
-  --color-industry: var(--industry);
-  --color-research: var(--research);
-  --color-nonprofit: var(--nonprofit);
-  --color-campus: var(--campus);
 
   --font-sans: var(--font-inter);
   --font-display: var(--font-space-grotesk);
@@ -54,11 +44,11 @@ body {
 }
 
 /* Dim glow that follows the mouse (position set by CursorSpotlight.tsx).
-   Change 300px to resize it, 7% to make it brighter or dimmer. */
+   Change 320px to resize it, 12% to make it brighter or dimmer. */
 .cursor-spotlight {
   background: radial-gradient(
-    300px circle at var(--x, -999px) var(--y, -999px),
-    color-mix(in oklab, var(--accent) 7%, transparent),
+    320px circle at var(--x, -999px) var(--y, -999px),
+    color-mix(in oklab, var(--accent) 12%, transparent),
     transparent 80%
   );
 }
